@@ -1,7 +1,10 @@
-// ADR 0003: uma função por versão. v1 é a primeira; ao criar v2, acrescente `1: (s) => ({...s, schemaVersion: 2, ...})`.
+// ADR 0003: uma função por versão, levando de N para N+1.
 type Migration = (s: Record<string, unknown>) => Record<string, unknown>;
-const MIGRATIONS: Record<number, Migration> = {};
-export const CURRENT_VERSION = 1;
+const MIGRATIONS: Record<number, Migration> = {
+  // v2: lista de exercícios reportados
+  1: (s) => ({ ...s, schemaVersion: 2, reported: [] }),
+};
+export const CURRENT_VERSION = 2;
 
 /** Leva o objeto até a versão atual; devolve null se a versão é desconhecida. */
 export function migrate(raw: unknown): unknown {

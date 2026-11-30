@@ -35,13 +35,20 @@ const isMistake = (v: unknown) =>
   isDate(v.createdAt) &&
   isCount(v.consecutiveCorrect);
 
+const isReported = (v: unknown) =>
+  isObj(v) &&
+  typeof v.exerciseId === 'string' &&
+  isDate(v.reportedAt) &&
+  (v.userAnswer === undefined || (typeof v.userAnswer === 'string' && v.userAnswer.length <= 500));
+
 export function isAppState(v: unknown): v is AppState {
-  if (!isObj(v) || v.schemaVersion !== 1) return false;
+  if (!isObj(v) || v.schemaVersion !== 2) return false;
   if (!isProfile(v.profile) || !isStats(v.stats)) return false;
   if (!isObj(v.topicProgress) || !Object.values(v.topicProgress).every((p) => isObj(p) && typeof p.completed === 'boolean'))
     return false;
   if (!Array.isArray(v.trophies) || !v.trophies.every((t) => isObj(t) && typeof t.id === 'string' && isDate(t.unlockedAt)))
     return false;
   if (!Array.isArray(v.mistakes) || !v.mistakes.every(isMistake)) return false;
+  if (!Array.isArray(v.reported) || !v.reported.every(isReported)) return false;
   return Array.isArray(v.reviewQueue) && Array.isArray(v.examAttempts) && 'activeExam' in v;
 }

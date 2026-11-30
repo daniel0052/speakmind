@@ -8,13 +8,14 @@ export type LoadResult = { status: 'empty' } | { status: 'ok'; state: AppState }
 
 export function createEmptyState(): AppState {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: null,
     stats: { score: 0, correct: 0, wrong: 0, streakDays: 0, lastStudyDate: null, mistakesMastered: 0, perfectStreak: 0 },
     topicProgress: {},
     trophies: [],
     reviewQueue: [],
     mistakes: [],
+    reported: [],
     examAttempts: [],
     activeExam: null,
   };

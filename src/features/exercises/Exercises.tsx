@@ -6,6 +6,8 @@ import { href } from '../../router';
 import { getState, setState, today } from '../../store/state';
 import type { AppState } from '../../store/types';
 import type { TypedResult } from './typed-answer';
+import { activePool, buildReportPrompt, copyText, reportExercise } from './report';
+import { CopyFallback } from '../../components/CopyFallback';
 import { answerExercise, completeTopic, exercisesOf, pickSession, SESSION_SIZE, topicsWithCount } from './exercises.logic';
 
 const LETTERS = 'ABCDEFGH';
@@ -58,7 +60,7 @@ function Session({ topicId, title, exerciseId }: { topicId: string; title: strin
   const single = exerciseId !== undefined;
   const draw = () => {
     const pool = exercisesOf(topicId);
-    return single ? pool.filter((e) => e.id === exerciseId) : pickSession(pool, SESSION_SIZE);
+    return single ? pool.filter((e) => e.id === exerciseId) : pickSession(activePool(pool, getState()), SESSION_SIZE);
   };
   const [exercises, setExercises] = useState(draw);
   const [index, setIndex] = useState(0);
@@ -68,6 +70,7 @@ function Session({ topicId, title, exerciseId }: { topicId: string; title: strin
   const [tally, setTally] = useState({ correct: 0, wrong: 0 });
   const [startScore, setStartScore] = useState(() => getState().stats.score);
   const [done, setDone] = useState(false);
+  const [report, setReport] = useState<{ copied: boolean; text: string } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const current = exercises[index];
   useEffect(() => {
@@ -81,6 +84,7 @@ function Session({ topicId, title, exerciseId }: { topicId: string; title: strin
     setTypedInput('');
     setResult(null);
     setTally({ correct: 0, wrong: 0 });
+    setReport(null);
     setStartScore(getState().stats.score);
     setDone(false);
   };
@@ -157,6 +161,20 @@ function Session({ topicId, title, exerciseId }: { topicId: string; title: strin
     setChosen(null);
     setTypedInput('');
     setResult(null);
+    setReport(null);
+  };
+
+  const attemptText = () => {
+    if (result === null) return undefined;
+    const answer = ex.kind === 'choice' ? (chosen !== null ? `${LETTERS[chosen]}) ${ex.options[chosen]}` : '') : typedInput.trim();
+    return { answer, verdict: result.correct ? ('certo' as const) : ('errado' as const) };
+  };
+
+  const doReport = async () => {
+    const attempt = attemptText();
+    const text = buildReportPrompt(ex, attempt);
+    setState(reportExercise(getState(), ex.id, today(), attempt?.answer));
+    setReport({ copied: await copyText(text), text });
   };
 
   const optionClass = (i: number) => {
@@ -209,7 +227,11 @@ function Session({ topicId, title, exerciseId }: { topicId: string; title: strin
             class={answered ? (result!.correct ? 'typed correct' : 'typed wrong') : 'typed'}
             onInput={(e) => setTypedInput((e.target as HTMLInputElement).value)}
           />
-          <p class="muted hint">Maiúsculas, acentos, apóstrofos e pontuação no fim não contam.</p>
+          <p class="muted hint">
+            {ex.strict
+              ? 'Maiúsculas, acentos e pontuação no fim não contam. Aqui o apóstrofo conta!'
+              : 'Maiúsculas, acentos, apóstrofos e pontuação no fim não contam.'}
+          </p>
         </div>
       )}
 
@@ -232,6 +254,16 @@ function Session({ topicId, title, exerciseId }: { topicId: string; title: strin
         </Alert>
       )}
 
+      {report ? (
+        report.copied ? (
+          <Alert kind="success" title="Prompt copiado!">
+            <p>Cole na conversa com o Claude. Este exercício saiu do sorteio até você removê-lo da lista no Perfil.</p>
+          </Alert>
+        ) : (
+          <CopyFallback text={report.text} />
+        )
+      ) : null}
+
       {!answered ? (
         <Button type="submit" block disabled={!canCheck}>
           Verificar
@@ -241,6 +273,10 @@ function Session({ topicId, title, exerciseId }: { topicId: string; title: strin
           {last ? (single ? 'Concluir' : 'Concluir sessão') : 'Próximo'}
         </Button>
       )}
+
+      <button type="button" class="btn btn-ghost report-btn" onClick={doReport}>
+        ⚑ {report ? 'Copiar o prompt de novo' : 'Reportar problema neste exercício'}
+      </button>
     </form>
   );
 }
