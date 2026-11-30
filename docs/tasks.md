@@ -4,17 +4,17 @@ status: draft
 # Tarefas
 
 ## Fase 0 — Fundação
-- [ ] T-01 (—) Criar projeto Vite + Preact + TS strict, ESLint, Vitest, Playwright; `base: '/speakmind/'` · depends on: —
-- [ ] T-02 (—) CI no GitHub Actions (lint, testes, build, audit, deploy Pages) + Dependabot · depends on: T-01
-- [ ] T-03 (—) `tokens.css` a partir de `design/tokens.json`, `base.css`, componentes base (Button, Card, Alert, PendingContent) · depends on: T-01
-- [ ] T-04 (—) Roteador por hash, layout com navegação mobile/desktop, CSP meta · depends on: T-03
-- [ ] T-05 (US-02) Store: tipos, `storage.ts` com validação, migrações, tela de recuperação de dados corrompidos · depends on: T-01
-- [ ] T-06 (US-02) `scoring.ts` (tabela C-PROF-3, mínimo 0) e `src/data/points.ts` · depends on: T-05
+- [x] T-01 (—) Criar projeto Vite + Preact + TS strict, ESLint, Vitest, Playwright; `base: '/speakmind/'` · depends on: —
+- [x] T-02 (—) CI no GitHub Actions (lint, testes, build, audit, deploy Pages) + Dependabot · depends on: T-01 — *workflow criado; validar no 1º push (Pages precisa de Source = GitHub Actions)*
+- [x] T-03 (—) `tokens.css` a partir de `design/tokens.json`, `base.css`, componentes base (Button, Card, Alert, PendingContent) · depends on: T-01
+- [x] T-04 (—) Roteador por hash, layout com navegação mobile/desktop, CSP meta · depends on: T-03
+- [x] T-05 (US-02) Store: tipos, `storage.ts` com validação, migrações, tela de recuperação de dados corrompidos · depends on: T-01
+- [x] T-06 (US-02) `scoring.ts` (tabela C-PROF-3, mínimo 0) e `src/data/points.ts` · depends on: T-05
 
 ## Fase 1 — Núcleo
-- [ ] T-07 (US-01) `src/data/copy.ts`, `topics.ts`; tela de primeiro acesso (nome, nivelamento ou A1) · depends on: T-04, T-05
-- [ ] T-08 (US-01) Teste de nivelamento (20 questões, "Conteúdo pendente" se vazio) e definição do nível · depends on: T-07
-- [ ] T-09 (US-01) Início: boas-vindas, nível, pontuação, "Continuar" · depends on: T-07
+- [x] T-07 (US-01) `src/data/copy.ts`, `topics.ts`; tela de primeiro acesso (nome, nivelamento ou A1) · depends on: T-04, T-05
+- [x] T-08 (US-01) Teste de nivelamento (20 questões, "Conteúdo pendente" se vazio) e definição do nível · depends on: T-07
+- [x] T-09 (US-01) Início: boas-vindas, nível, pontuação, "Continuar" · depends on: T-07
 - [ ] T-10 (US-02) `trophies.ts` (regras C-PROF-2) + Perfil: estatísticas, troféus, mudar nome · depends on: T-06, T-04
 - [ ] T-11 (US-02) Exportar/Importar progresso · depends on: T-10
 - [ ] T-12 (US-04) `exercises.ts` + tela de Exercícios com explicação · depends on: T-06, T-04

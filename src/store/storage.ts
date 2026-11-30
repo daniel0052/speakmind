@@ -1,0 +1,46 @@
+import { migrate } from './migrations';
+import type { AppState } from './types';
+import { isAppState } from './validate';
+
+export const STORAGE_KEY = 'speakmind:v1';
+type KV = Pick<Storage, 'getItem' | 'setItem'>;
+export type LoadResult = { status: 'empty' } | { status: 'ok'; state: AppState } | { status: 'corrupt' };
+
+export function createEmptyState(): AppState {
+  return {
+    schemaVersion: 1,
+    profile: null,
+    stats: { score: 0, correct: 0, wrong: 0, streakDays: 0, lastStudyDate: null, mistakesMastered: 0, perfectStreak: 0 },
+    topicProgress: {},
+    trophies: [],
+    reviewQueue: [],
+    mistakes: [],
+    examAttempts: [],
+    activeExam: null,
+  };
+}
+
+export function loadState(kv: KV): LoadResult {
+  let raw: string | null;
+  try {
+    raw = kv.getItem(STORAGE_KEY);
+  } catch {
+    return { status: 'empty' }; // armazenamento bloqueado (modo privado etc.)
+  }
+  if (raw === null) return { status: 'empty' };
+  try {
+    const migrated = migrate(JSON.parse(raw));
+    return isAppState(migrated) ? { status: 'ok', state: migrated } : { status: 'corrupt' };
+  } catch {
+    return { status: 'corrupt' };
+  }
+}
+
+export function saveState(kv: KV, state: AppState): boolean {
+  try {
+    kv.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
+}

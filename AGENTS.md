@@ -12,6 +12,8 @@ Vite + TypeScript strict + Preact · CSS puro com tokens de `design/tokens.json`
 ### Comandos
 - `npm install` · `npm run dev` · `npm run build` · `npm run preview`
 - `npm run lint` (ESLint + `tsc --noEmit`) · `npm test` (Vitest) · `npm run test:smoke` (Playwright)
+- `npm run tokens`: regenera `src/styles/tokens.css` a partir de `design/tokens.json` (nunca edite o CSS gerado à mão)
+- 1ª vez: `npx playwright install chromium`
 
 ### Regras do dia a dia
 - **O sistema nunca chama IA nem qualquer API externa.** O Assistente IA só monta texto para o usuário copiar.

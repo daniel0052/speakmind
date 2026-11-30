@@ -12,12 +12,12 @@ status: draft
 | Prompts copiados para IA | — | Só texto montado localmente; nenhuma chamada a IA ou envio de dados |
 
 ## Checklist
-- [ ] Sem segredos no repositório (não há nenhum; NFR-SEC-04)
-- [ ] Saída escapada; lint proíbe `dangerouslySetInnerHTML` e `innerHTML` (NFR-SEC-01)
-- [ ] CSP meta: `default-src 'self'; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src 'self'; style-src 'self'; script-src 'self'` (NFR-SEC-02)
-- [ ] `<meta name="referrer" content="no-referrer">`; links externos com `rel="noopener noreferrer"`
-- [ ] HTTPS (padrão do GitHub Pages) (NFR-SEC-02)
-- [ ] Dependências fixadas, `npm audit` e Dependabot (NFR-SEC-03)
-- [ ] Validação do localStorage e do arquivo importado (NFR-SEC-05)
+- [x] Sem segredos no repositório (não há nenhum; NFR-SEC-04)
+- [x] Saída escapada; lint proíbe `dangerouslySetInnerHTML` e `innerHTML` (NFR-SEC-01)
+- [x] CSP meta: `default-src 'self'; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src 'self'; style-src 'self'; script-src 'self'; font-src 'self' data:` (NFR-SEC-02) — em `vite.config.ts`, só no build
+- [x] `<meta name="referrer" content="no-referrer">`; links externos com `rel="noopener noreferrer"`
+- [x] HTTPS (padrão do GitHub Pages) (NFR-SEC-02)
+- [x] Dependências fixadas, `npm audit` e Dependabot (NFR-SEC-03)
+- [x] Validação do localStorage (NFR-SEC-05) — importação de arquivo vem com US-02
 - [ ] Senhas, validação no servidor, SQL: não se aplicam (sem back-end nem contas)
 - [ ] LGPD: só um apelido local, nunca enviado; não se aplica tratamento por terceiros

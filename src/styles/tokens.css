@@ -1,0 +1,73 @@
+/* GERADO por scripts/build-tokens.mjs a partir de design/tokens.json. Não edite à mão. */
+:root {
+  --c-bg: #F6F5FB;
+  --c-surface: #FFFFFF;
+  --c-border: #E2E0EE;
+  --c-text: #16142B;
+  --c-muted: #55536B;
+  --c-primary: #5B35D5;
+  --c-on-primary: #FFFFFF;
+  --c-primary-soft: #ECE7FF;
+  --c-success: #137A47;
+  --c-error: #C0262D;
+  --c-warning: #9A4A00;
+  --c-xp: #F2B705;
+  --c-on-xp: #16142B;
+  --fs-base: 18px;
+  --fs-sm: 16px;
+  --fs-lg: 21px;
+  --fs-xl: 26px;
+  --fs-2xl: 34px;
+  --fs-3xl: 44px;
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --r-pill: 999px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --lh-body: 1.6;
+  --lh-heading: 1.15;
+  --touch: 44px;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --c-bg: #0E0C1D;
+    --c-surface: #1A1730;
+    --c-border: #2E2A4A;
+    --c-text: #F3F1FA;
+    --c-muted: #ABA7C2;
+    --c-primary: #A48BFF;
+    --c-on-primary: #0E0C1D;
+    --c-primary-soft: #2A2252;
+    --c-success: #4CD38A;
+    --c-error: #FF7A7F;
+    --c-warning: #F5A524;
+    --c-xp: #F2B705;
+    --c-on-xp: #16142B;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --c-bg: #0E0C1D;
+  --c-surface: #1A1730;
+  --c-border: #2E2A4A;
+  --c-text: #F3F1FA;
+  --c-muted: #ABA7C2;
+  --c-primary: #A48BFF;
+  --c-on-primary: #0E0C1D;
+  --c-primary-soft: #2A2252;
+  --c-success: #4CD38A;
+  --c-error: #FF7A7F;
+  --c-warning: #F5A524;
+  --c-xp: #F2B705;
+  --c-on-xp: #16142B;
+  color-scheme: dark;
+}
