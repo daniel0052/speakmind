@@ -1,0 +1,15 @@
+# Sistema e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Dependências e builds (ajuste para a stack do projeto)
+node_modules/
+dist/
+build/

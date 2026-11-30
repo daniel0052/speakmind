@@ -1,0 +1,4 @@
+description = "Forja - reads project.md and generates spec, ADRs, plan, tasks and visual"
+prompt = """
+Read .forja/workflow.md and follow it. Requested step: {{args}}
+"""

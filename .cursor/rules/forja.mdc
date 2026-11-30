@@ -1,0 +1,5 @@
+---
+description: Forja - use when the user asks for /forja, spec, plan, tasks or to implement a story from project.md
+alwaysApply: false
+---
+Read `.forja/workflow.md` and follow it for the step the user asked for.
