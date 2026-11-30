@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpeakMind — Design preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F5FB;--surface:#FFFFFF;--border:#E2E0EE;--text:#16142B;--muted:#55536B;--primary:#5B35D5;--on-primary:#FFFFFF;--primary-soft:#ECE7FF;--success:#137A47;--error:#C0262D;--warning:#9A4A00;--xp:#F2B705;--on-xp:#16142B;
+--r-sm:8px;--r-md:14px;--r-lg:22px;--r-pill:999px;--display:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0E0C1D;--surface:#1A1730;--border:#2E2A4A;--text:#F3F1FA;--muted:#ABA7C2;--primary:#A48BFF;--on-primary:#0E0C1D;--primary-soft:#2A2252;--success:#4CD38A;--error:#FF7A7F;--warning:#F5A524}}
+:root[data-theme=dark]{--bg:#0E0C1D;--surface:#1A1730;--border:#2E2A4A;--text:#F3F1FA;--muted:#ABA7C2;--primary:#A48BFF;--on-primary:#0E0C1D;--primary-soft:#2A2252;--success:#4CD38A;--error:#FF7A7F;--warning:#F5A524}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 18px/1.6 var(--body)}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 64px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 12px}
+h1{font-size:44px}h2{font-size:26px;margin-top:48px}
+.muted{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.swatch{border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:var(--surface)}
+.swatch div{height:64px}.swatch p{margin:0;padding:8px 12px;font-size:16px}
+.btn{min-height:44px;padding:10px 22px;border-radius:var(--r-pill);border:2px solid transparent;font:600 18px var(--body);cursor:pointer}
+.btn-primary{background:var(--primary);color:var(--on-primary);box-shadow:0 4px 0 color-mix(in srgb,var(--primary) 60%,#000)}
+.btn-primary:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--primary) 60%,#000)}
+.btn-secondary{background:var(--surface);color:var(--primary);border-color:var(--primary)}
+.btn-ghost{background:transparent;color:var(--text)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px}
+.level{display:inline-flex;align-items:center;gap:8px;background:var(--primary-soft);color:var(--primary);font:700 21px var(--display);padding:6px 16px;border-radius:var(--r-pill)}
+.xp{background:var(--xp);color:var(--on-xp);font-weight:600;padding:4px 12px;border-radius:var(--r-pill)}
+.bar{height:14px;background:var(--primary-soft);border-radius:var(--r-pill);overflow:hidden}.bar>i{display:block;height:100%;width:62%;background:var(--primary)}
+label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;min-height:48px;padding:10px 14px;border:2px solid var(--border);border-radius:var(--r-md);background:var(--surface);color:var(--text);font:inherit}
+.option{display:block;width:100%;text-align:left;min-height:52px;margin-bottom:10px;padding:12px 16px;border:2px solid var(--border);border-radius:var(--r-md);background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+.option.correct{border-color:var(--success);color:var(--success);font-weight:600}
+.option.wrong{border-color:var(--error);color:var(--error)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:var(--r-md);overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border)}th{font-family:var(--display)}
+.alert{border-left:6px solid;border-radius:var(--r-sm);padding:14px 16px;background:var(--surface);margin-bottom:12px}
+.alert.success{border-color:var(--success)}.alert.error{border-color:var(--error)}.alert.warning{border-color:var(--warning)}
+.alert strong{display:block}.alert.success strong{color:var(--success)}.alert.error strong{color:var(--error)}.alert.warning strong{color:var(--warning)}
+.timer{font:700 34px var(--display);font-variant-numeric:tabular-nums}
+.table-wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+  <div class="row" style="justify-content:space-between">
+    <div><h1>SpeakMind</h1><p class="muted">Prévia de design · tokens de <code>design/tokens.json</code></p></div>
+    <button class="btn btn-ghost" onclick="var r=document.documentElement;r.dataset.theme=(r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches))?'light':'dark'">Alternar tema</button>
+  </div>
+
+  <h2>Paleta</h2>
+  <div class="grid" id="swatches"></div>
+
+  <h2>Tipografia</h2>
+  <div class="card">
+    <h1 style="font-size:44px">Display 44 · Space Grotesk</h1>
+    <h2 style="margin-top:0">Título 26 · Space Grotesk</h2>
+    <p>Texto base 18px · Inter. Inglês técnico e estruturado, sem superficialidade.</p>
+    <p class="muted" style="font-size:16px">Texto auxiliar 16px · muted</p>
+  </div>
+
+  <h2>Início (exemplo)</h2>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><span class="level">B1</span><span class="xp">★ 1.240 pts</span></div>
+    <h3 style="margin-top:16px">Olá, Alex! Seu nível atual é B1.</h3>
+    <p class="muted">Present Perfect vs. Past Simple</p>
+    <div class="bar" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <div class="row" style="margin-top:20px"><button class="btn btn-primary">Continuar</button><button class="btn btn-secondary">Revisão (8)</button></div>
+  </div>
+
+  <h2>Botões</h2>
+  <div class="row"><button class="btn btn-primary">Primário</button><button class="btn btn-secondary">Secundário</button><button class="btn btn-ghost">Fantasma</button></div>
+
+  <h2>Campo</h2>
+  <div class="card" style="max-width:420px"><label for="n">Seu nome</label><input id="n" placeholder="Como quer ser chamado?"></div>
+
+  <h2>Questão</h2>
+  <div class="card" style="max-width:560px">
+    <div class="row" style="justify-content:space-between"><span class="muted">Questão 3 de 25</span><span class="timer">24:51</span></div>
+    <p>I ___ in London for three years, and I still love living here.</p>
+    <button class="option">A) lived</button>
+    <button class="option correct">B) have lived ✓</button>
+    <button class="option wrong">C) am living ✗</button>
+  </div>
+
+  <h2>Tabela</h2>
+  <div class="table-wrap"><table><thead><tr><th>Atividade</th><th>Acerto</th><th>Erro</th></tr></thead>
+  <tbody><tr><td>Exercício técnico</td><td>+15</td><td>−5</td></tr><tr><td>Leitura guiada</td><td>+20</td><td>−5</td></tr><tr><td>Prova de nível</td><td>+200</td><td>0</td></tr></tbody></table></div>
+
+  <h2>Alertas</h2>
+  <div class="alert success"><strong>Correto!</strong>Present Perfect: ação começou no passado e continua.</div>
+  <div class="alert error"><strong>Resposta errada</strong>−5 pts · enviado para "O que eu errei".</div>
+  <div class="alert warning"><strong>Conteúdo pendente</strong>docs/content.md › Prova</div>
+</main>
+<script>
+const names=["bg","surface","border","text","muted","primary","on-primary","primary-soft","success","error","warning","xp"];
+const s=document.getElementById("swatches");
+for(const n of names){const d=document.createElement("div");d.className="swatch";const c=document.createElement("div");c.style.background=`var(--${n})`;const p=document.createElement("p");p.textContent=n;d.append(c,p);s.append(d);}
+</script>
+</body>
+</html>
