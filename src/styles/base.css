@@ -89,3 +89,13 @@ a { color: var(--c-primary); }
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-3); }
 .stat { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-md); padding: var(--s-3) var(--s-4); }
 .stat b { display: block; font: 700 var(--fs-xl) var(--font-display); }
+.trophies { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.trophy { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3); border-radius: var(--r-md); border: 1px solid var(--c-border); }
+.trophy div { display: grid; gap: var(--s-1); }
+.trophy .trophy-icon { font-size: var(--fs-xl); line-height: 1; filter: grayscale(1); opacity: 0.6; }
+.trophy.unlocked { border-color: var(--c-xp); }
+.trophy.unlocked .trophy-icon { filter: none; opacity: 1; }
+.trophy-status { font-size: var(--fs-sm); font-weight: 600; }
+.trophy.unlocked .trophy-status { color: var(--c-success); }
+.file-btn { cursor: pointer; }
+.file-btn:focus-within { outline: 3px solid var(--c-primary); outline-offset: 3px; }

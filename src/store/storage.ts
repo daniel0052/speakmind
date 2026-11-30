@@ -28,11 +28,17 @@ export function loadState(kv: KV): LoadResult {
     return { status: 'empty' }; // armazenamento bloqueado (modo privado etc.)
   }
   if (raw === null) return { status: 'empty' };
+  const state = parseStateJson(raw);
+  return state ? { status: 'ok', state } : { status: 'corrupt' };
+}
+
+/** JSON não confiável (localStorage ou arquivo importado) → estado válido na versão atual, ou null. */
+export function parseStateJson(raw: string): AppState | null {
   try {
     const migrated = migrate(JSON.parse(raw));
-    return isAppState(migrated) ? { status: 'ok', state: migrated } : { status: 'corrupt' };
+    return isAppState(migrated) ? migrated : null;
   } catch {
-    return { status: 'corrupt' };
+    return null;
   }
 }
 

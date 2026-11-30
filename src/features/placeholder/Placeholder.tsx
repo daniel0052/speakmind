@@ -4,7 +4,6 @@ import { href } from '../../router';
 
 // Telas ainda não implementadas; cada uma chega com sua história (docs/tasks.md).
 const STORY: Record<string, string> = {
-  perfil: 'US-02',
   cards: 'US-03',
   exercicios: 'US-04',
   prova: 'US-05',

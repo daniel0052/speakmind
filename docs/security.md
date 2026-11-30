@@ -18,6 +18,6 @@ status: draft
 - [x] `<meta name="referrer" content="no-referrer">`; links externos com `rel="noopener noreferrer"`
 - [x] HTTPS (padrão do GitHub Pages) (NFR-SEC-02)
 - [x] Dependências fixadas, `npm audit` e Dependabot (NFR-SEC-03)
-- [x] Validação do localStorage (NFR-SEC-05) — importação de arquivo vem com US-02
+- [x] Validação do localStorage e do arquivo importado, com limite de 1 MB (NFR-SEC-05)
 - [ ] Senhas, validação no servidor, SQL: não se aplicam (sem back-end nem contas)
 - [ ] LGPD: só um apelido local, nunca enviado; não se aplica tratamento por terceiros
