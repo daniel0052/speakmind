@@ -1,6 +1,6 @@
 // NFR-SEC-05: tudo que vem do localStorage (ou de arquivo importado) é não confiável.
 import { isLevel } from '../data/levels';
-import type { AppState } from './types';
+import { MISTAKE_SOURCES, type AppState } from './types';
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -28,6 +28,13 @@ function isStats(v: unknown): boolean {
   );
 }
 
+const isMistake = (v: unknown) =>
+  isObj(v) &&
+  typeof v.itemId === 'string' &&
+  (MISTAKE_SOURCES as readonly unknown[]).includes(v.source) &&
+  isDate(v.createdAt) &&
+  isCount(v.consecutiveCorrect);
+
 export function isAppState(v: unknown): v is AppState {
   if (!isObj(v) || v.schemaVersion !== 1) return false;
   if (!isProfile(v.profile) || !isStats(v.stats)) return false;
@@ -35,5 +42,6 @@ export function isAppState(v: unknown): v is AppState {
     return false;
   if (!Array.isArray(v.trophies) || !v.trophies.every((t) => isObj(t) && typeof t.id === 'string' && isDate(t.unlockedAt)))
     return false;
-  return Array.isArray(v.reviewQueue) && Array.isArray(v.mistakes) && Array.isArray(v.examAttempts) && 'activeExam' in v;
+  if (!Array.isArray(v.mistakes) || !v.mistakes.every(isMistake)) return false;
+  return Array.isArray(v.reviewQueue) && Array.isArray(v.examAttempts) && 'activeExam' in v;
 }

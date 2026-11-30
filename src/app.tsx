@@ -1,4 +1,5 @@
 import { Layout } from './components/Layout';
+import { Exercises } from './features/exercises/Exercises';
 import { Home } from './features/home/Home';
 import { Onboarding } from './features/onboarding/Onboarding';
 import { isPlaceholderRoute, Placeholder } from './features/placeholder/Placeholder';
@@ -16,6 +17,7 @@ export function App() {
 
   const pages: Record<string, () => preact.JSX.Element> = {
     perfil: () => <Profile state={state} />,
+    exercicios: () => <Exercises state={state} topicId={route.params[0]} exerciseId={route.params[1]} />,
   };
   const current = route.name in pages || isPlaceholderRoute(route.name) ? route.name : 'home';
   const page = pages[current]?.() ?? (isPlaceholderRoute(current) ? <Placeholder route={current} /> : <Home state={state} />);
