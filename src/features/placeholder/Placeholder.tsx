@@ -7,7 +7,6 @@ const STORY: Record<string, string> = {
   cards: 'US-03',
   prova: 'US-05',
   leitura: 'US-06',
-  erros: 'US-07',
   revisao: 'US-08',
   jogos: 'US-09',
   musica: 'US-10',

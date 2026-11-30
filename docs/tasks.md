@@ -18,8 +18,8 @@ status: draft
 - [x] T-10 (US-02) `trophies.ts` (regras C-PROF-2) + Perfil: estatísticas, troféus, mudar nome · depends on: T-06, T-04
 - [x] T-11 (US-02) Exportar/Importar progresso · depends on: T-10
 - [x] T-12 (US-04) `exercises.ts` + tela de Exercícios com explicação · depends on: T-06, T-04
-- [ ] T-13 (US-07) ~~Registro de erros~~ (feito na US-04: `src/store/mistakes.ts`) + tela "O que eu errei" · depends on: T-12
-- [ ] T-14 (US-08) `review.ts` (Leitner 1/3/7/14/30, BR-09) + tela de Revisão + troféu "Mente Blindada" · depends on: T-13
+- [x] T-13 (US-07) Registro de erros (`src/store/mistakes.ts`) + tela "O que eu errei" + prática dos erros · depends on: T-12
+- [ ] T-14 (US-08) `review.ts` (Leitner 1/3/7/14/30, BR-09) + tela de Revisão + troféu "Mente Blindada" (reusar `Session` modo `mistakes` e `recordMistakeResult` para BR-09) · depends on: T-13
 
 ## Fase 2 — Estudo
 - [ ] T-15 (US-03) `cards.ts` + Cards (virar, acertei/errei, fila de revisão) · depends on: T-14

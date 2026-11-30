@@ -5,6 +5,8 @@ import { TOPICS } from '../../data/topics';
 import { href } from '../../router';
 import { getState, setState, today } from '../../store/state';
 import type { AppState } from '../../store/types';
+import type { Exercise } from '../../data/exercises';
+import { recordMistakeResult } from '../../store/mistakes';
 import type { TypedResult } from './typed-answer';
 import { activePool, buildReportPrompt, copyText, reportExercise } from './report';
 import { CopyFallback } from '../../components/CopyFallback';
@@ -16,7 +18,14 @@ const LETTERS = 'ABCDEFGH';
 export function Exercises({ state, topicId, exerciseId }: { state: AppState; topicId?: string; exerciseId?: string }) {
   if (topicId) {
     const topic = TOPICS.find((t) => t.id === topicId);
-    if (topic) return <Session key={`${topicId}/${exerciseId ?? ''}`} topicId={topicId} title={topic.title} exerciseId={exerciseId} />;
+    if (topic) {
+      const single = exerciseId !== undefined;
+      const draw = () => {
+        const pool = exercisesOf(topicId);
+        return single ? pool.filter((e) => e.id === exerciseId) : pickSession(activePool(pool, getState()), SESSION_SIZE);
+      };
+      return <Session key={`${topicId}/${exerciseId ?? ''}`} title={topic.title} draw={draw} mode={single ? 'single' : 'topic'} topicId={topicId} />;
+    }
   }
   return <TopicList state={state} />;
 }
@@ -56,17 +65,21 @@ function TopicList({ state }: { state: AppState }) {
   );
 }
 
-function Session({ topicId, title, exerciseId }: { topicId: string; title: string; exerciseId?: string }) {
-  const single = exerciseId !== undefined;
-  const draw = () => {
-    const pool = exercisesOf(topicId);
-    return single ? pool.filter((e) => e.id === exerciseId) : pickSession(activePool(pool, getState()), SESSION_SIZE);
-  };
+export type SessionMode = 'topic' | 'single' | 'mistakes';
+type SessionProps = { title: string; draw: () => Exercise[]; mode: SessionMode; topicId?: string };
+
+/**
+ * Sessão de exercícios reutilizável (US-04 tópico/avulso, US-07 praticar erros).
+ * Em `mistakes`, cada resultado alimenta a sequência de "O que eu errei" (US-07.AC-3).
+ */
+export function Session({ title, draw, mode, topicId }: SessionProps) {
+  const single = mode === 'single';
   const [exercises, setExercises] = useState(draw);
+  const [masteredCount, setMasteredCount] = useState(0);
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
   const [typedInput, setTypedInput] = useState('');
-  const [result, setResult] = useState<{ correct: boolean; typed?: TypedResult } | null>(null);
+  const [result, setResult] = useState<{ correct: boolean; typed?: TypedResult; mastered?: boolean } | null>(null);
   const [tally, setTally] = useState({ correct: 0, wrong: 0 });
   const [startScore, setStartScore] = useState(() => getState().stats.score);
   const [done, setDone] = useState(false);
@@ -84,6 +97,7 @@ function Session({ topicId, title, exerciseId }: { topicId: string; title: strin
     setTypedInput('');
     setResult(null);
     setTally({ correct: 0, wrong: 0 });
+    setMasteredCount(0);
     setReport(null);
     setStartScore(getState().stats.score);
     setDone(false);
@@ -105,7 +119,7 @@ function Session({ topicId, title, exerciseId }: { topicId: string; title: strin
     const delta = getState().stats.score - startScore;
     return (
       <div class="stack">
-        <h1>{single ? 'Exercício concluído' : 'Sessão concluída'}</h1>
+        <h1>{single ? 'Exercício concluído' : mode === 'mistakes' ? 'Prática concluída' : 'Sessão concluída'}</h1>
         <p>{title}</p>
         <div class="stats">
           <div class="stat">
@@ -120,7 +134,15 @@ function Session({ topicId, title, exerciseId }: { topicId: string; title: strin
         <p>
           Pontos nesta sessão: <strong data-testid="session-points">{delta >= 0 ? `+${delta}` : delta}</strong>
         </p>
-        {tally.wrong > 0 && <p class="muted">Os itens errados foram para "O que eu errei".</p>}
+        {mode === 'mistakes' ? (
+          <p data-testid="mastered-count">
+            {masteredCount === 0
+              ? 'Nenhum item dominado nesta prática. Acerte 2 vezes seguidas para tirar da lista.'
+              : `${masteredCount} ${masteredCount === 1 ? 'item dominado saiu' : 'itens dominados saíram'} de "O que eu errei".`}
+          </p>
+        ) : (
+          tally.wrong > 0 && <p class="muted">Os itens errados foram para "O que eu errei".</p>
+        )}
         <div class="row">
           <LinkButton href={href('home')}>Voltar ao início</LinkButton>
           {!single && (
@@ -128,9 +150,15 @@ function Session({ topicId, title, exerciseId }: { topicId: string; title: strin
               Nova sessão
             </Button>
           )}
-          <LinkButton href={href('exercicios')} variant="secondary">
-            Outros tópicos
-          </LinkButton>
+          {mode === 'mistakes' ? (
+            <LinkButton href={href('erros')} variant="secondary">
+              Ver "O que eu errei"
+            </LinkButton>
+          ) : (
+            <LinkButton href={href('exercicios')} variant="secondary">
+              Outros tópicos
+            </LinkButton>
+          )}
         </div>
       </div>
     );
@@ -146,14 +174,22 @@ function Session({ topicId, title, exerciseId }: { topicId: string; title: strin
     if (answered) return next(); // Enter depois de verificar = próximo
     if (!canCheck) return;
     const r = answerExercise(getState(), ex, ex.kind === 'choice' ? chosen! : typedInput, today());
-    setState(r.state);
-    setResult({ correct: r.correct, typed: r.typed });
+    let updated = r.state;
+    let mastered = false;
+    if (mode === 'mistakes') {
+      const m = recordMistakeResult(updated, ex.id, r.correct);
+      updated = m.state;
+      mastered = m.mastered;
+      if (mastered) setMasteredCount((n) => n + 1);
+    }
+    setState(updated);
+    setResult({ correct: r.correct, typed: r.typed, mastered });
     setTally((t) => (r.correct ? { ...t, correct: t.correct + 1 } : { ...t, wrong: t.wrong + 1 }));
   };
 
   const next = () => {
     if (last) {
-      if (!single) setState(completeTopic(getState(), topicId));
+      if (mode === 'topic' && topicId) setState(completeTopic(getState(), topicId));
       setDone(true);
       return;
     }
@@ -190,7 +226,8 @@ function Session({ topicId, title, exerciseId }: { topicId: string; title: strin
     <form class="stack" onSubmit={check} noValidate>
       <div>
         <p class="muted">
-          {title} · Exercício {index + 1} de {exercises.length}
+          {mode === 'mistakes' ? `${title} · ${TOPICS.find((t) => t.id === ex.topicId)?.title ?? ''}` : title} · Exercício {index + 1} de{' '}
+          {exercises.length}
         </p>
         <h1 class="question">{ex.prompt}</h1>
       </div>
@@ -240,6 +277,7 @@ function Session({ topicId, title, exerciseId }: { topicId: string; title: strin
           kind={result!.correct ? 'success' : 'error'}
           title={result!.correct ? 'Correto! +15 pts' : 'Resposta errada · −5 pts'}
         >
+          {result!.mastered && <p data-testid="mastered">Dominado! Este item saiu de "O que eu errei".</p>}
           {result!.correct && result!.typed && !result!.typed.exact && (
             <p>
               Forma exata: <strong>{result!.typed.expected}</strong>
